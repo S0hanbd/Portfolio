@@ -69,6 +69,7 @@ This document contains a scraped summary of all personal, academic, leadership, 
 4. **TypeJet — Offline Voice Typing**
    - **Description**: Offline, private voice typing for Chrome, powered by a local Whisper model.
    - **Technologies**: Chrome Extension, Python, FastAPI, faster-whisper
+   - **Website**: [s0hanbd.github.io/typejet-landing-page](https://s0hanbd.github.io/typejet-landing-page/)
    - **GitHub Repository**: [github.com/S0hanbd/typejet-chrome-voice-typing](https://github.com/S0hanbd/typejet-chrome-voice-typing)
 
 ## 🏛️ Work & Leadership Experience
