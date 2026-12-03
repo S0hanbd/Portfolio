@@ -6,56 +6,56 @@
 (function () {
   const CREATIVE_ITEMS = [
     // Artwork
-    { image: 'images/artwork/artwork .jpg', title: 'Traditional Artwork 1' },
-    { image: 'images/artwork/artwork 2.jpg', title: 'Traditional Artwork 2' },
-    { image: 'images/artwork/artwork 3.jpg', title: 'Traditional Artwork 3' },
-    { image: 'images/artwork/artwork 4.jpg', title: 'Traditional Artwork 4' },
+    { image: 'images/thumbs/campfire-by-the-lake.webp' },
+    { image: 'images/thumbs/blossom-tree-waterfall.webp' },
+    { image: 'images/thumbs/bengali-bookmarks.webp' },
+    { image: 'images/thumbs/shaheed-minar-sketchbook.webp' },
 
     // Card Design
-    { image: 'images/card-design/ID front Executive.png', title: 'Executive ID Front' },
-    { image: 'images/card-design/ID back Executive.png', title: 'Executive ID Back' },
+    { image: 'images/thumbs/shbo-id-card-front.webp' },
+    { image: 'images/thumbs/shbo-id-card-back.webp' },
 
     // Digital Art
-    { image: 'images/digital-art/Digital art Sohan.jpg', title: 'Digital Portrait Sohan' },
-    { image: 'images/digital-art/Digital art Rakib.jpg', title: 'Digital Portrait Rakib' },
-    { image: 'images/digital-art/Digital art Shakil.jpg', title: 'Digital Portrait Shakil' },
-    { image: 'images/digital-art/digital art 5.jpg', title: 'Digital Vector Art' },
+    { image: 'images/thumbs/portrait-sohan.webp' },
+    { image: 'images/thumbs/portrait-rakib.webp' },
+    { image: 'images/thumbs/portrait-shakil.webp' },
+    { image: 'images/thumbs/portrait-hillside-reader.webp' },
 
     // Logos
-    { image: 'images/logo-design/SHBO logo.png', title: 'SHBO Youth NGO Logo' },
-    { image: 'images/logo-design/ECF (1) 1.png', title: 'ECF Brand Logo' },
+    { image: 'images/thumbs/shbo-logo.webp' },
+    { image: 'images/thumbs/ecf-logo.webp' },
 
     // Poster Designs
-    { image: 'images/poster-designs/16 DECEMBER ECDC.png', title: '16 December Victory Day Poster' },
-    { image: 'images/poster-designs/Frame 60.png', title: 'Event Campaign Frame 60' },
-    { image: 'images/poster-designs/Frame 61.png', title: 'Event Campaign Frame 61' },
-    { image: 'images/poster-designs/Member-bright.jpg', title: 'Member Recognition Bright' },
-    { image: 'images/poster-designs/Member-dark.jpg', title: 'Member Recognition Dark' },
-    { image: 'images/poster-designs/New member,.png', title: 'New Member Recruitment' },
-    { image: 'images/poster-designs/Instagram post - 1.png', title: 'Instagram Campaign' },
-    { image: 'images/poster-designs/436227766_435355098998230_6814224491385162364_n 1.png', title: 'Event Banner 1' },
-    { image: 'images/poster-designs/438224429_441885241678549_4883960390211288496_n 1.png', title: 'Event Banner 2' },
-    { image: 'images/poster-designs/438225135_439472508586489_641336861919367485_n 1.png', title: 'Event Banner 3' },
-    { image: 'images/poster-designs/439900155_447100977823642_7123492878624500217_n 1.png', title: 'Event Banner 4' },
-    { image: 'images/poster-designs/444484455_464308886102851_1100194780237663909_n 1.png', title: 'Event Banner 5' },
-    { image: 'images/poster-designs/447062534_1180449959932610_8333918475680416419_n 1.png', title: 'Event Banner 6' },
-    { image: 'images/poster-designs/Untitled design (9).png', title: 'Design Poster 9' },
-    { image: 'images/poster-designs/Untitled design (10).png', title: 'Design Poster 10' },
-    { image: 'images/poster-designs/original-8c8ff5de09c04fcaa461190e4ff85378 1.png', title: 'Branding Poster' },
+    { image: 'images/thumbs/victory-day-16-december.webp' },
+    { image: 'images/thumbs/womens-day-karate-2024.webp' },
+    { image: 'images/thumbs/wall-of-humanity.webp' },
+    { image: 'images/thumbs/shc-committee-welcome-light.webp' },
+    { image: 'images/thumbs/shc-media-announcement-blue.webp' },
+    { image: 'images/thumbs/shbo-hsc-congratulation.webp' },
+    { image: 'images/thumbs/shbo-new-volunteer.webp' },
+    { image: 'images/thumbs/eid-mubarak-lanterns.webp' },
+    { image: 'images/thumbs/earth-day-2024.webp' },
+    { image: 'images/thumbs/climate-strike-april-2024.webp' },
+    { image: 'images/thumbs/workers-day.webp' },
+    { image: 'images/thumbs/renewable-energy-sculpture.webp' },
+    { image: 'images/thumbs/green-recycling-competition.webp' },
+    { image: 'images/thumbs/climate-justice-banner-flag.webp' },
+    { image: 'images/thumbs/climate-justice-banner-globe.webp' },
+    { image: 'images/thumbs/eid-al-adha-greeting.webp' },
 
     // Typography
-    { image: 'images/typography/typography 1.jpg', title: 'Typography Art 1' },
-    { image: 'images/typography/typography 2.jpg', title: 'Typography Art 2' },
-    { image: 'images/typography/typography 3.jpg', title: 'Typography Art 3' },
-    { image: 'images/typography/typography 4.jpg', title: 'Typography Art 4' },
-    { image: 'images/typography/typography 5.jpg', title: 'Typography Art 5' },
-    { image: 'images/typography/typogtaphy6.jpg', title: 'Typography Art 6' },
-    { image: 'images/typography/typography 7.jpg', title: 'Typography Art 7' },
-    { image: 'images/typography/typography9.jpg', title: 'Typography Art 9' },
-    { image: 'images/typography/typography 10.jpg', title: 'Typography Art 10' },
-    { image: 'images/typography/typography 11.jpg', title: 'Typography Art 11' },
-    { image: 'images/typography/typography 13.jpg', title: 'Typography Art 13' },
-    { image: 'images/typography/typography 14.jpg', title: 'Typography Art 14' }
+    { image: 'images/thumbs/sky-lettering.webp' },
+    { image: 'images/thumbs/sunset-deer-lettering.webp' },
+    { image: 'images/thumbs/seated-figure-lettering.webp' },
+    { image: 'images/thumbs/walking-figure-lettering.webp' },
+    { image: 'images/thumbs/canvas-of-life-lettering.webp' },
+    { image: 'images/thumbs/flute-player-lettering.webp' },
+    { image: 'images/thumbs/watchtower-lettering.webp' },
+    { image: 'images/thumbs/forest-path-lettering.webp' },
+    { image: 'images/thumbs/prayer-silhouette-lettering.webp' },
+    { image: 'images/thumbs/starry-bus-lettering.webp' },
+    { image: 'images/thumbs/lamp-room-couplets.webp' },
+    { image: 'images/thumbs/city-night-lettering.webp' }
   ];
 
   function columnFactor(index, variance) {
@@ -84,7 +84,6 @@
     const lift = config.lift || 64;
     const fade = config.fade !== undefined ? config.fade : 0.6;
     const dim = config.dim !== undefined ? config.dim : 0.28;
-    const overlayColor = config.overlayColor || '#060010';
     const radius = config.radius || 14;
     const pauseOnHover = !!config.pauseOnHover;
 
@@ -96,12 +95,24 @@
     container.style.setProperty('--dw-perspective', `${perspective}px`);
     container.style.setProperty('--dw-lift', `${lift}px`);
     container.style.setProperty('--dw-dim', dim);
-    container.style.setProperty('--dw-overlay', overlayColor);
+    if (config.overlayColor) {
+      container.style.setProperty('--dw-overlay', config.overlayColor);
+    }
     container.style.setProperty('--dw-edge', `${Math.max(0, (1 - fade) * 100)}%`);
 
     const planeEl = document.createElement('div');
     planeEl.className = 'drift-wall__plane';
+    // decorative: the "Visit the Studio" link is the keyboard route
+    planeEl.setAttribute('aria-hidden', 'true');
     container.appendChild(planeEl);
+
+    const maskLeft = document.createElement('div');
+    maskLeft.className = 'drift-wall__mask drift-wall__mask--left';
+    container.appendChild(maskLeft);
+
+    const maskRight = document.createElement('div');
+    maskRight.className = 'drift-wall__mask drift-wall__mask--right';
+    container.appendChild(maskRight);
 
     // Group items into columns
     const columnItems = Array.from({ length: columns }, () => []);
@@ -144,10 +155,11 @@
           tileEl.dataset.tileId = tileId;
           tileEl.dataset.col = c;
           tileEl.href = 'creative.html';
+          tileEl.tabIndex = -1;
 
           tileEl.innerHTML = `
             <span class="drift-wall__inner">
-              <img src="${item.image}" alt="${item.title || ''}" loading="lazy" decoding="async" draggable="false" />
+              <img src="${item.image}" alt="" loading="lazy" decoding="async" draggable="false" />
               <span class="drift-wall__overlay" aria-hidden="true"></span>
             </span>
           `;
@@ -211,7 +223,22 @@
       rafId = requestAnimationFrame(animate);
     }
 
-    rafId = requestAnimationFrame(animate);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      applyPlaneTransform(0, 0);
+      trackRefs.forEach((el, c) => { el.style.transform = `translate3d(0, ${-offsets[c]}px, 0)`; });
+      return;
+    }
+
+    // Run the loop only while the wall is on screen
+    new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && !rafId) {
+        lastTs = null;
+        rafId = requestAnimationFrame(animate);
+      } else if (!entry.isIntersecting && rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }).observe(container);
 
     // Event Listeners
     container.addEventListener('pointermove', e => {
@@ -249,7 +276,12 @@
   // Auto-init on DOMContentLoaded
   document.addEventListener('DOMContentLoaded', () => {
     const wallElem = document.getElementById('creative-drift-wall');
-    if (wallElem) {
+    if (!wallElem) return;
+
+    // Build the wall only when it is close to the viewport
+    const nearby = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      nearby.disconnect();
       initDriftWall(wallElem, {
         columns: 5,
         tileWidth: 200,
@@ -266,10 +298,10 @@
         lift: 64,
         fade: 0.6,
         dim: 0.28,
-        overlayColor: '#060010',
         radius: 14
       });
-    }
+    }, { rootMargin: '400px 0px' });
+    nearby.observe(wallElem);
   });
 
   window.initDriftWall = initDriftWall;

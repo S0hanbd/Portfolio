@@ -94,14 +94,18 @@
     bandTexture.repeat.set(4, 1);
 
     // 6. Card Front & Back Texture Loader (Direct PNG Image)
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // with reduced motion there is no loop, so redraw when a texture arrives
+    // redraw after a texture or size change, even while the card is at rest
+    const redraw = () => { stillFrames = 0; if (reduceMotion) renderer.render(scene, camera); };
     const textureLoader = new THREE.TextureLoader();
-    const frontTexPath = 'images/Sohan Official.png';
-    const backTexPath = 'images/card-design/ID back Executive.png';
+    const frontTexPath = 'images/sohan-id-card.webp';
+    const backTexPath = 'images/card-design/shbo-id-card-back.webp';
 
-    const cardFrontTexture = textureLoader.load(frontTexPath);
+    const cardFrontTexture = textureLoader.load(frontTexPath, redraw);
     cardFrontTexture.colorSpace = THREE.SRGBColorSpace;
 
-    const cardBackTexture = textureLoader.load(backTexPath);
+    const cardBackTexture = textureLoader.load(backTexPath, redraw);
     cardBackTexture.colorSpace = THREE.SRGBColorSpace;
 
 
@@ -234,6 +238,8 @@
 
     // 9. Interactive Drag & Mouse Handling
     let isDragging = false;
+    let isVisible = true;
+    let stillFrames = 0;
     const raycaster = new THREE.Raycaster();
     const mouse = new THREE.Vector2();
     const dragTarget = new THREE.Vector3();
@@ -253,11 +259,14 @@
       const intersects = raycaster.intersectObjects([cardMesh, ringMesh, claspMesh]);
       if (intersects.length > 0) {
         isDragging = true;
+        stillFrames = 0;
+        raycaster.ray.intersectPlane(plane, dragTarget);
         container.style.cursor = 'grabbing';
       }
     }
 
     function onPointerMove(e) {
+      if (!isDragging && !isVisible) return;
       getMousePos(e);
       raycaster.setFromCamera(mouse, camera);
 
@@ -271,15 +280,21 @@
 
     function onPointerUp() {
       isDragging = false;
+      stillFrames = 0;
       container.style.cursor = 'auto';
     }
 
-    container.addEventListener('mousedown', onPointerDown);
-    window.addEventListener('mousemove', onPointerMove);
-    window.addEventListener('mouseup', onPointerUp);
-    container.addEventListener('touchstart', onPointerDown, { passive: true });
-    window.addEventListener('touchmove', onPointerMove, { passive: true });
-    window.addEventListener('touchend', onPointerUp);
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      container.addEventListener('mousedown', onPointerDown);
+      window.addEventListener('mousemove', onPointerMove);
+      window.addEventListener('mouseup', onPointerUp);
+      container.addEventListener('touchstart', onPointerDown, { passive: true });
+      window.addEventListener('touchmove', onPointerMove, { passive: true });
+      window.addEventListener('touchend', onPointerUp);
+      window.addEventListener('touchcancel', onPointerUp);
+      // dragging the card must not scroll the page at the same time
+      container.addEventListener('touchmove', e => { if (isDragging) e.preventDefault(); }, { passive: false });
+    }
 
     // Physics Step
     const gravity = new THREE.Vector3(0, -18, 0);
@@ -341,7 +356,7 @@
 
 
     let lastTime = performance.now();
-    let isVisible = true;
+    const lastPos = new THREE.Vector3();
     let rafId = null;
 
     function animate() {
@@ -355,9 +370,32 @@
       lastTime = now;
 
       stepPhysics(delta);
-      updateBandGeometry();
 
+      // stop drawing once the card has come to rest
+      const bottom = nodes[nodes.length - 1].pos;
+      stillFrames = !isDragging && bottom.distanceToSquared(lastPos) < 1e-8 ? stillFrames + 1 : 0;
+      lastPos.copy(bottom);
+      if (stillFrames > 30) return;
+
+      updateBandGeometry();
       renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      redraw();
+    });
+
+    if (reduceMotion) {
+      // settle the strap once and show a still card
+      for (let i = 0; i < 240; i++) stepPhysics(1 / 60);
+      updateBandGeometry();
+      redraw();
+      return;
     }
 
     const visibilityObserver = new IntersectionObserver(([entry]) => {
@@ -370,15 +408,6 @@
     visibilityObserver.observe(container);
 
     animate();
-
-    window.addEventListener('resize', () => {
-      if (!container) return;
-      const w = container.clientWidth;
-      const h = container.clientHeight;
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
-    });
   }
 
   function initAllLanyards() {
@@ -388,9 +417,11 @@
     });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initAllLanyards);
+  // WebGL setup is heavy: wait until the page has loaded and the browser is idle
+  const start = () => (window.requestIdleCallback || setTimeout)(initAllLanyards, { timeout: 800 });
+  if (document.readyState === 'complete') {
+    start();
   } else {
-    initAllLanyards();
+    window.addEventListener('load', start);
   }
 })();

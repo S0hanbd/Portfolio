@@ -10,7 +10,7 @@ This document contains a scraped summary of all personal, academic, leadership, 
 - **Tagline / Title**: Computer Science Undergraduate, Software Engineer, Systems Specialist & Youth Leader
 - **Location**: Tejgaon, Dhaka, Bangladesh
 - **Email**: [sohanbdtech@gmail.com](mailto:sohanbdtech@gmail.com)
-- **Phone**: [+8801631272004](tel:+8801631272004)
+- **Phone**: [+880 1631-272004](tel:+8801631272004)
 - **Status**: Available for Work / Internships / Research Opportunities
 
 ### Social & Technical Profiles
@@ -26,7 +26,7 @@ This document contains a scraped summary of all personal, academic, leadership, 
 
 1. **University of Asia Pacific (UAP) — Dhaka**
    - **Degree**: Bachelor of Science (B.Sc) in Computer Science & Engineering
-   - **Timeline**: July 2024 – Present (2nd Year, 2nd Semester)
+   - **Timeline**: July 2024 – Expected graduation 2028
    - **Academic CGPA**: **3.93 / 4.00**
 
 2. **Khalilur Rahman Degree College**
@@ -66,6 +66,11 @@ This document contains a scraped summary of all personal, academic, leadership, 
 
 ---
 
+4. **TypeJet — Offline Voice Typing**
+   - **Description**: Offline, private voice typing for Chrome, powered by a local Whisper model.
+   - **Technologies**: Chrome Extension, Python, FastAPI, faster-whisper
+   - **GitHub Repository**: [github.com/S0hanbd/typejet-chrome-voice-typing](https://github.com/S0hanbd/typejet-chrome-voice-typing)
+
 ## 🏛️ Work & Leadership Experience
 
 1. **SHBO — Youth NGO** *(June 2021 – Present)*
@@ -77,15 +82,15 @@ This document contains a scraped summary of all personal, academic, leadership, 
      - Partnered with 3 government hospitals for women-friendly medical facilities and trained 200+ female students in self-defense.
      - Led *'Shotomukhe Iftar'*, feeding 100+ people daily during Ramadan for 5 consecutive years.
 
-2. **TEDx University of Asia Pacific** *(Event Leadership)*
+2. **TEDx University of Asia Pacific** *(Feb 2026 – Aug 2026)*
    - **Role**: Head of Hospitality
    - **Impact**: Managed end-to-end hospitality, speaker reception, and executive logistics for a flagship 11.5-hour conference. Hosted 9 distinguished speakers, 3 live musical bands, and coordinated with 23 corporate sponsors (including Pubali Bank) for an audience of 300+ students, faculty, and VIPs.
 
-3. **Software And Hardware Club, CSE, UAP** *(Feb 2026)*
+3. **Software And Hardware Club, CSE, UAP** *(Feb 2026 – Present)*
    - **Role**: Media & Publication Executive
    - **Impact**: Partnered with Google Developer Group (GDG) Dhaka to host technical workshops on Google Cloud & AI. Managed PR for DevFest web development course and coordinated logistics for DevFusion Hackathon.
 
-4. **Entrepreneurship & Career Development Club, DSW, UAP** *(Sept 2024)*
+4. **Entrepreneurship & Career Development Club, DSW, UAP** *(Sep 2024 – Present)*
    - **Role**: Executive Member
    - **Impact**: Organized nationwide multi-stage venture startup competitions *'IDEA Season 4'* and *'IDEA Season 5'*. Orchestrated the executive seminar series *"Meet the CEO"*.
 

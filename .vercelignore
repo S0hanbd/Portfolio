@@ -1,0 +1,8 @@
+portfolio_details.md
+CHECKLIST.md
+falling-text.js
+FallingText.css
+# original images: the site serves the .webp copies
+images/**/*.png
+images/**/*.jpg
+images/**/*.jpeg

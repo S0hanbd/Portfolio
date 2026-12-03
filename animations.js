@@ -1,4 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     // 1. Dynamically add 'reveal' class to all major cards and sections
     const elementsToReveal = document.querySelectorAll(`
         .bento-card, 
@@ -10,7 +12,8 @@ document.addEventListener('DOMContentLoaded', () => {
         .contact-bento-card,
         .hero-subcard,
         .hero-accent-card,
-        .hero-social-card
+        .hero-social-card,
+        .skill-bento-card
     `);
 
     elementsToReveal.forEach((el, index) => {
@@ -21,8 +24,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 2. Set up IntersectionObserver
     const revealOptions = {
-        threshold: 0.1, // Trigger when 10% of the element is visible
-        rootMargin: "0px 0px -50px 0px" // Trigger slightly before it comes into view
+        threshold: 0, // tall sections never reach a percentage on small screens
+        rootMargin: "0px 0px 80px 0px" // start just before the element scrolls into view
     };
 
     const revealObserver = new IntersectionObserver((entries, observer) => {
@@ -31,8 +34,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             } else {
                 entry.target.classList.add('active');
-                // Optional: Stop observing once revealed if you don't want them to animate out
-                // observer.unobserve(entry.target);
+                observer.unobserve(entry.target);
             }
         });
     }, revealOptions);
@@ -45,7 +47,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 4. Light / Dark Theme Switcher with localStorage persistence
     const initThemeToggle = () => {
-        const currentTheme = localStorage.getItem('theme') || 'dark';
+        const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
         document.documentElement.setAttribute('data-theme', currentTheme);
         document.body.setAttribute('data-theme', currentTheme);
 
@@ -69,6 +71,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const toggleDrawer = (open) => {
             const isOpen = open !== undefined ? open : !drawer.classList.contains('open');
+            if (!isOpen && drawer.contains(document.activeElement)) menuBtn.focus();
             drawer.classList.toggle('open', isOpen);
             menuBtn.classList.toggle('active', isOpen);
             menuBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
@@ -126,6 +129,7 @@ document.addEventListener('DOMContentLoaded', () => {
     canvas.style.height = '100vh';
     canvas.style.pointerEvents = 'none';
     canvas.style.zIndex = '9999';
+    canvas.style.display = 'none'; // only composited while sparks are flying
     document.body.appendChild(canvas);
 
     const ctx = canvas.getContext('2d');
@@ -188,10 +192,13 @@ document.addEventListener('DOMContentLoaded', () => {
             animationId = requestAnimationFrame(draw);
         } else {
             animationId = null;
+            canvas.style.display = 'none';
         }
     };
 
     document.addEventListener('click', (e) => {
+        // keyboard-triggered clicks report detail 0 and have no pointer position
+        if (reduceMotion || e.detail === 0) return;
         const x = e.clientX;
         const y = e.clientY;
         const now = performance.now();
@@ -206,6 +213,7 @@ document.addEventListener('DOMContentLoaded', () => {
         sparks.push(...newSparks);
 
         if (!animationId) {
+            canvas.style.display = 'block';
             animationId = requestAnimationFrame(draw);
         }
     });
@@ -254,8 +262,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     const img = item.querySelector('img');
                     let itemHeight = columnWidth * 0.85; // default fallback
-                    if (img && img.naturalWidth && img.naturalHeight) {
-                        itemHeight = (img.naturalHeight / img.naturalWidth) * columnWidth;
+                    if (img && img.getAttribute('width')) {
+                        itemHeight = (img.getAttribute('height') / img.getAttribute('width')) * columnWidth;
                     }
 
                     colHeights[col] += itemHeight;
@@ -267,25 +275,9 @@ document.addEventListener('DOMContentLoaded', () => {
                         height: itemHeight
                     };
 
-                    if (typeof gsap !== 'undefined') {
+                    if (typeof gsap !== 'undefined' && !reduceMotion) {
                         if (!hasMounted) {
-                            const initialState = {
-                                opacity: 0,
-                                x: x,
-                                y: window.innerHeight + 200,
-                                width: columnWidth,
-                                height: itemHeight,
-                                filter: 'blur(10px)'
-                            };
-
-                            gsap.fromTo(item, initialState, {
-                                opacity: 1,
-                                ...animationProps,
-                                filter: 'blur(0px)',
-                                duration: 0.6,
-                                ease: 'power3.out',
-                                delay: index * 0.05
-                            });
+                            gsap.set(item, { ...animationProps, opacity: 1 });
                         } else {
                             gsap.to(item, {
                                 ...animationProps,
@@ -302,7 +294,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
 
                     // Hover interactions matching React props: scaleOnHover=true, hoverScale=0.95
-                    if (!item.dataset.hasHoverEvents) {
+                    if (!reduceMotion && !item.dataset.hasHoverEvents) {
                         item.dataset.hasHoverEvents = 'true';
                         item.addEventListener('mouseenter', () => {
                             if (typeof gsap !== 'undefined') {
@@ -330,76 +322,94 @@ document.addEventListener('DOMContentLoaded', () => {
                 hasMounted = true;
             };
 
-            // Preload images before positioning
-            const images = gallery.querySelectorAll('img');
-            let loadedCount = 0;
-            const checkAllLoaded = () => {
-                loadedCount++;
-                if (loadedCount >= images.length) {
-                    layout();
-                }
-            };
+            layout();
 
-            if (images.length === 0) {
-                layout();
-            } else {
-                images.forEach(img => {
-                    if (img.complete) {
-                        checkAllLoaded();
-                    } else {
-                        img.addEventListener('load', checkAllLoaded);
-                        img.addEventListener('error', checkAllLoaded);
-                    }
-                });
+            if (typeof gsap !== 'undefined' && !reduceMotion) {
+                const flyIn = new IntersectionObserver(([entry]) => {
+                    if (!entry.isIntersecting) return;
+                    flyIn.disconnect();
+                    gsap.from(items, { opacity: 0, y: '+=80', duration: 0.5, ease: 'power3.out', stagger: 0.03 });
+                }, { rootMargin: '0px 0px 60px 0px' });
+                flyIn.observe(gallery);
             }
 
-            // Dynamic resize recalculation
-            window.addEventListener('resize', layout);
+            // Relayout only when the width changes: phones fire resize while scrolling
+            let lastWidth = gallery.getBoundingClientRect().width;
+            window.addEventListener('resize', () => {
+                const width = gallery.getBoundingClientRect().width;
+                if (width === lastWidth) return;
+                lastWidth = width;
+                layout();
+            });
         });
     }
 
     initMasonryGalleries();
+    // GSAP is not used with reduced motion, so stop its frame ticker
+    if (reduceMotion && typeof gsap !== 'undefined') gsap.ticker.sleep();
 
     // 7. Lightbox Modal Controller (Consolidated for Certificate & Gallery Previews)
-    window.openLightbox = function (src, caption) {
-        const modal = document.getElementById('lightbox');
-        const img = document.getElementById('lightbox-img');
+    const modal = document.getElementById('lightbox');
+    if (modal) {
+        const modalImg = document.getElementById('lightbox-img');
         const captionText = document.getElementById('lightbox-caption');
-        if (!modal || !img) return;
-        img.src = src;
-        img.alt = caption || 'Preview';
-        if (captionText) captionText.textContent = caption || '';
-        modal.classList.add('active');
-        document.body.style.overflow = 'hidden';
-    };
+        const closeBtn = modal.querySelector('.lightbox-close');
+        let opener = null;
 
-    window.closeLightbox = function (e) {
-        if (!e || e.target.id === 'lightbox' || e.target.classList.contains('lightbox-close') || e.target.tagName === 'BUTTON') {
-            const modal = document.getElementById('lightbox');
-            if (modal) {
-                modal.classList.remove('active');
-                document.body.style.overflow = '';
-            }
-        }
-    };
+        const open = (trigger) => {
+            const img = trigger.querySelector('img');
+            const caption = trigger.dataset.caption || img.alt;
+            opener = trigger;
+            modalImg.src = img.currentSrc || img.src;
+            modalImg.alt = caption;
+            captionText.textContent = caption;
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            closeBtn.focus();
+        };
 
-    document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') {
-            const modal = document.getElementById('lightbox');
-            if (modal && modal.classList.contains('active')) {
-                modal.classList.remove('active');
-                document.body.style.overflow = '';
-            }
-        }
-    });
+        const close = () => {
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+            if (opener) opener.focus({ preventScroll: true });
+        };
 
-    // Make all gallery images clickable
-    document.querySelectorAll('.gallery-img').forEach(img => {
-        img.style.cursor = 'pointer';
-        img.addEventListener('click', function () {
-            window.openLightbox(this.src, this.alt);
+        document.querySelectorAll('.lightbox-trigger').forEach(trigger => {
+            trigger.addEventListener('click', () => open(trigger));
         });
-    });
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal || e.target === closeBtn) close();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (!modal.classList.contains('active')) return;
+            if (e.key === 'Escape') close();
+            // the close button is the only control, so Tab stays on it
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                closeBtn.focus();
+            }
+        });
+    }
+
+    // 8. Copy email button
+    const copyBtn = document.getElementById('copy-email');
+    if (copyBtn) {
+        const status = document.getElementById('copy-status');
+        let timer = null;
+        copyBtn.addEventListener('click', async () => {
+            const email = copyBtn.dataset.email;
+            clearTimeout(timer);
+            try {
+                await navigator.clipboard.writeText(email);
+                status.textContent = 'Copied';
+                timer = setTimeout(() => { status.textContent = ''; }, 3000);
+            } catch {
+                status.textContent = `Copy failed. The address is ${email}`;
+            }
+        });
+    }
 });
 
 

@@ -5,27 +5,42 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Creative Portfolio & Design Gallery of Sohanur Rahman Sohan featuring Artwork, Card Design, Digital Art, Logo Design, Poster Design, and Typography.">
   <title>Creative Showcase &amp; Design Gallery — Sohanur Rahman Sohan</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://sohanportfolio-omega.vercel.app/creative">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Creative Showcase &amp; Design Gallery — Sohanur Rahman Sohan">
+  <meta property="og:description" content="Artwork, card design, digital art, logos, posters and typography by Sohanur Rahman Sohan.">
+  <meta property="og:url" content="https://sohanportfolio-omega.vercel.app/creative">
+  <meta property="og:image" content="https://sohanportfolio-omega.vercel.app/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Sohanur Rahman Sohan, CS undergrad building web apps and DSA tools">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="styles.css">
   <script>
     (function() {
-      const savedTheme = localStorage.getItem('theme');
-      if (savedTheme === 'light') {
-        document.documentElement.setAttribute('data-theme', 'light');
+      var theme = localStorage.getItem('theme');
+      if (theme !== 'light' && theme !== 'dark') {
+        theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
       }
+      document.documentElement.setAttribute('data-theme', theme);
     })();
   </script>
 </head>
 <body>
 
+  <script>document.body.setAttribute('data-theme', document.documentElement.getAttribute('data-theme'));</script>
+  <a href="#main" class="skip-link">Skip to content</a>
+
   <!-- Floating Nav Bar -->
   <div class="nav-wrapper">
     <header class="site-nav">
-      <a href="index.html" class="nav-brand" aria-label="Back to Main Portfolio">
-        <span class="brand-icon"><i class="fa-solid fa-arrow-left"></i></span>
+      <a href="index.html" class="nav-brand" aria-label="SOHAN, back to main portfolio">
+        <span class="brand-icon"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></span>
         SOHAN
       </a>
       <nav aria-label="Creative Navigation" class="desktop-nav">
@@ -40,15 +55,15 @@
       </nav>
       <div class="nav-actions">
         <button id="theme-toggle-btn" class="theme-toggle-btn" aria-label="Toggle Light/Dark Theme" title="Toggle Light/Dark Theme">
-          <i class="fa-solid fa-sun icon-sun"></i>
-          <i class="fa-solid fa-moon icon-moon"></i>
+          <i class="fa-solid fa-sun icon-sun" aria-hidden="true"></i>
+          <i class="fa-solid fa-moon icon-moon" aria-hidden="true"></i>
         </button>
-        <a href="index.html" class="btn btn-dark nav-contact-btn" style="padding: 8px 18px; font-size: 0.825rem;">
+        <a href="index.html" class="btn btn-dark nav-contact-btn">
           Main Portfolio
         </a>
         <button id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Toggle Navigation Menu" aria-expanded="false" title="Menu">
-          <i class="fa-solid fa-bars icon-bars"></i>
-          <i class="fa-solid fa-xmark icon-close"></i>
+          <i class="fa-solid fa-bars icon-bars" aria-hidden="true"></i>
+          <i class="fa-solid fa-xmark icon-close" aria-hidden="true"></i>
         </button>
       </div>
     </header>
@@ -65,7 +80,7 @@
       </ul>
       <div class="mobile-nav-footer">
         <a href="index.html" class="btn btn-dark mobile-contact-btn">
-          Back to Main Portfolio <i class="fa-solid fa-arrow-left" style="font-size:0.75rem;"></i>
+          Back to Main Portfolio <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
         </a>
       </div>
     </nav>
@@ -73,71 +88,71 @@
 
   <div class="container">
     
+    <main id="main" class="main-stack main-stack--gallery" tabindex="-1">
+
     <!-- Hero Banner Card -->
-    <section class="bento-card" style="display:flex; flex-direction:column; align-items:flex-start; gap:12px; padding:36px;">
-      <h1 class="section-heading" style="font-size:2.75rem;">Design Showcase &amp; Creative Portfolio</h1>
-      <p style="color:var(--text-muted); max-width:640px; font-size:1rem; line-height:1.6;">
+    <section class="bento-card gallery-intro">
+      <h1 class="section-heading gallery-title">Design Showcase &amp; Creative Portfolio</h1>
+      <p class="gallery-lead">
         A curated archive of my creative pursuits including traditional artwork, executive card designs, digital portrait art, organizational logos, event poster campaigns, and custom Bengali &amp; English typography.
       </p>
     </section>
 
-    <!-- Main Content -->
-    <main style="display:flex; flex-direction:column; gap:48px;">
       
       <!-- 1. Artwork Section -->
       <section id="artwork" aria-labelledby="heading-artwork" class="bento-card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div class="gallery-head">
           <div>
-            <h2 id="heading-artwork" class="project-title" style="font-size:1.6rem;">Traditional &amp; Visual Artwork</h2>
-            <p style="color:var(--text-muted); font-size:0.875rem;">Sketching, illustrations, and hand-crafted artwork.</p>
+            <h2 id="heading-artwork" class="project-title gallery-section-title">Traditional &amp; Visual Artwork</h2>
+            <p class="section-sub">Sketching, illustrations, and hand-crafted artwork.</p>
           </div>
           <span class="tech-pill">4 Artworks</span>
         </div>
 
         <div class="gallery-grid">
           <div class="gallery-card">
-            <div class="gallery-img-wrapper">
-              <img src="images/artwork/artwork .jpg" alt="Artwork 1" class="gallery-img" loading="lazy">
-            </div>
+            <button type="button" class="gallery-img-wrapper lightbox-trigger">
+              <img src="images/artwork/campfire-by-the-lake.webp" alt="Painting of a campfire at night beside a lake and blue mountains" class="gallery-img" width="973" height="735" decoding="async">
+            </button>
           </div>
           <div class="gallery-card">
-            <div class="gallery-img-wrapper">
-              <img src="images/artwork/artwork 2.jpg" alt="Artwork 2" class="gallery-img" loading="lazy">
-            </div>
+            <button type="button" class="gallery-img-wrapper lightbox-trigger">
+              <img src="images/artwork/blossom-tree-waterfall.webp" alt="Watercolour of a blossoming tree beside a waterfall and a river with a boat" class="gallery-img" width="1000" height="877" decoding="async">
+            </button>
           </div>
           <div class="gallery-card">
-            <div class="gallery-img-wrapper">
-              <img src="images/artwork/artwork 3.jpg" alt="Artwork 3" class="gallery-img" loading="lazy">
-            </div>
+            <button type="button" class="gallery-img-wrapper lightbox-trigger">
+              <img src="images/artwork/bengali-bookmarks.webp" alt="Three hand-painted bookmarks with Bengali lettering, a kite, an ektara and a night skyline" class="gallery-img" width="1364" height="1044" decoding="async">
+            </button>
           </div>
           <div class="gallery-card">
-            <div class="gallery-img-wrapper">
-              <img src="images/artwork/artwork 4.jpg" alt="Artwork 4" class="gallery-img" loading="lazy">
-            </div>
+            <button type="button" class="gallery-img-wrapper lightbox-trigger">
+              <img src="images/artwork/shaheed-minar-sketchbook.webp" alt="Sketchbook painting of the Shaheed Minar with a hand holding flowers" class="gallery-img" width="501" height="601" decoding="async">
+            </button>
           </div>
         </div>
       </section>
 
       <!-- 2. Card Design Section -->
       <section id="card-design" aria-labelledby="heading-card-design" class="bento-card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
+        <div class="gallery-head gallery-head--spaced">
           <div>
-            <h2 id="heading-card-design" class="project-title" style="font-size:1.6rem;">Executive &amp; ID Card Design</h2>
-            <p style="color:var(--text-muted); font-size:0.875rem;">Official identity cards and club executive pass designs.</p>
+            <h2 id="heading-card-design" class="project-title gallery-section-title">Executive &amp; ID Card Design</h2>
+            <p class="section-sub">Official identity cards and club executive pass designs.</p>
           </div>
           <span class="tech-pill">2 Card Designs</span>
         </div>
 
         <div class="gallery-grid">
           <div class="gallery-card">
-            <div class="gallery-img-wrapper">
-              <img src="images/card-design/ID front Executive.png" alt="Executive ID Card Front" class="gallery-img" loading="lazy">
-            </div>
+            <button type="button" class="gallery-img-wrapper lightbox-trigger">
+              <img src="images/card-design/shbo-id-card-front.webp" alt="Front of an SHBO executive member ID card for Sohanur Rahman Sohan, Vice President" class="gallery-img" width="681" height="1080" loading="lazy" decoding="async">
+            </button>
           </div>
           <div class="gallery-card">
-            <div class="gallery-img-wrapper">
-              <img src="images/card-design/ID back Executive.png" alt="Executive ID Card Back" class="gallery-img" loading="lazy">
-            </div>
+            <button type="button" class="gallery-img-wrapper lightbox-trigger">
+              <img src="images/card-design/shbo-id-card-back.webp" alt="Back of an SHBO ID card with office contact details and a QR code" class="gallery-img" width="681" height="1080" loading="lazy" decoding="async">
+            </button>
           </div>
         </div>
       </section>
@@ -145,255 +160,256 @@
 
       <!-- 3. Digital Art Section -->
       <section id="digital-art" aria-labelledby="heading-digital-art" class="bento-card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div class="gallery-head">
           <div>
-            <h2 id="heading-digital-art" class="project-title" style="font-size:1.6rem;">Digital Vector Art &amp; Portraits</h2>
-            <p style="color:var(--text-muted); font-size:0.875rem;">Custom vector illustrations, avatar designs, and digital portraits.</p>
+            <h2 id="heading-digital-art" class="project-title gallery-section-title">Digital Vector Art &amp; Portraits</h2>
+            <p class="section-sub">Custom vector illustrations, avatar designs, and digital portraits.</p>
           </div>
           <span class="tech-pill">4 Pieces</span>
         </div>
 
         <div class="gallery-grid">
           <div class="gallery-card">
-            <div class="gallery-img-wrapper">
-              <img src="images/digital-art/Digital art Sohan.jpg" alt="Digital Art Sohan" class="gallery-img" loading="lazy">
-            </div>
+            <button type="button" class="gallery-img-wrapper lightbox-trigger">
+              <img src="images/digital-art/portrait-sohan.webp" alt="Digital portrait of Sohan, half lit against a dark background, in a blue T-shirt" class="gallery-img" width="1348" height="1600" loading="lazy" decoding="async">
+            </button>
           </div>
           <div class="gallery-card">
-            <div class="gallery-img-wrapper">
-              <img src="images/digital-art/Digital art Rakib.jpg" alt="Digital Art Rakib" class="gallery-img" loading="lazy">
-            </div>
+            <button type="button" class="gallery-img-wrapper lightbox-trigger">
+              <img src="images/digital-art/portrait-rakib.webp" alt="Digital portrait of Rakib wearing round glasses and a blue polo shirt" class="gallery-img" width="526" height="526" loading="lazy" decoding="async">
+            </button>
           </div>
           <div class="gallery-card">
-            <div class="gallery-img-wrapper">
-              <img src="images/digital-art/Digital art Shakil.jpg" alt="Digital Art Shakil" class="gallery-img" loading="lazy">
-            </div>
+            <button type="button" class="gallery-img-wrapper lightbox-trigger">
+              <img src="images/digital-art/portrait-shakil.webp" alt="Digital portrait of Shakil in a maroon panjabi against a patterned blue halo" class="gallery-img" width="526" height="791" loading="lazy" decoding="async">
+            </button>
           </div>
           <div class="gallery-card">
-            <div class="gallery-img-wrapper">
-              <img src="images/digital-art/digital art 5.jpg" alt="Digital Art 5" class="gallery-img" loading="lazy">
-            </div>
+            <button type="button" class="gallery-img-wrapper lightbox-trigger">
+              <img src="images/digital-art/portrait-hillside-reader.webp" alt="Digital painting of a person in a blue cap reading outdoors on a green hillside" class="gallery-img" width="956" height="960" loading="lazy" decoding="async">
+            </button>
           </div>
         </div>
       </section>
 
       <!-- 4. Logo Design Section -->
       <section id="logo-design" aria-labelledby="heading-logo-design" class="bento-card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div class="gallery-head">
           <div>
-            <h2 id="heading-logo-design" class="project-title" style="font-size:1.6rem;">Brand Identity &amp; Logo Design</h2>
-            <p style="color:var(--text-muted); font-size:0.875rem;">Logos designed for non-profit organizations and university events.</p>
+            <h2 id="heading-logo-design" class="project-title gallery-section-title">Brand Identity &amp; Logo Design</h2>
+            <p class="section-sub">Logos designed for non-profit organizations and university events.</p>
           </div>
           <span class="tech-pill">2 Logos</span>
         </div>
 
         <div class="gallery-grid">
           <div class="gallery-card">
-            <div class="gallery-img-wrapper" style="background:#ffffff; padding:20px;">
-              <img src="images/logo-design/SHBO logo.png" alt="SHBO Youth NGO Logo" class="gallery-img" loading="lazy">
-            </div>
+            <button type="button" class="gallery-img-wrapper logo-wrap lightbox-trigger">
+              <img src="images/logo-design/shbo-logo.webp" alt="SHBO, Service for Human Being Organization, logo in orange and teal" class="gallery-img" width="566" height="301" loading="lazy" decoding="async">
+            </button>
           </div>
           <div class="gallery-card">
-            <div class="gallery-img-wrapper" style="background:#ffffff; padding:20px;">
-              <img src="images/logo-design/ECF (1) 1.png" alt="ECF Logo Design" class="gallery-img" loading="lazy">
-            </div>
+            <button type="button" class="gallery-img-wrapper logo-wrap lightbox-trigger">
+              <img src="images/logo-design/ecf-logo.webp" alt="Environment Conservation Foundation logo with a globe inside the letter C" class="gallery-img" width="886" height="694" loading="lazy" decoding="async">
+            </button>
           </div>
         </div>
       </section>
 
       <!-- 5. Poster Design Section -->
       <section id="poster-design" aria-labelledby="heading-poster-design" class="bento-card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div class="gallery-head">
           <div>
-            <h2 id="heading-poster-design" class="project-title" style="font-size:1.6rem;">Poster &amp; Event Campaign Designs</h2>
-            <p style="color:var(--text-muted); font-size:0.875rem;">Banners, social media graphics, and event posters for TEDx, GDG, ECDC, &amp; SHBO.</p>
+            <h2 id="heading-poster-design" class="project-title gallery-section-title">Poster &amp; Event Campaign Designs</h2>
+            <p class="section-sub">Banners, social media graphics, and event posters for TEDx, GDG, ECDC, &amp; SHBO.</p>
           </div>
-          <span class="tech-pill">20 Posters</span>
+          <span class="tech-pill">16 Posters</span>
         </div>
 
         <div class="gallery-grid">
           <div class="gallery-card">
-            <div class="gallery-img-wrapper">
-              <img src="images/poster-designs/16 DECEMBER ECDC.png" alt="16 December ECDC Poster" class="gallery-img" loading="lazy">
-            </div>
+            <button type="button" class="gallery-img-wrapper lightbox-trigger">
+              <img src="images/poster-designs/victory-day-16-december.webp" alt="16 December Victory Day poster with the Bangladesh flag and a map outline" class="gallery-img" width="1600" height="1600" loading="lazy" decoding="async">
+            </button>
           </div>
 
           <div class="gallery-card">
-            <div class="gallery-img-wrapper">
-              <img src="images/poster-designs/Frame 60.png" alt="Event Poster Frame 60" class="gallery-img" loading="lazy">
-            </div>
+            <button type="button" class="gallery-img-wrapper lightbox-trigger">
+              <img src="images/poster-designs/womens-day-karate-2024.webp" alt="SHBO banner for an International Women's Day 2024 karate competition" class="gallery-img" width="1350" height="540" loading="lazy" decoding="async">
+            </button>
           </div>
 
           <div class="gallery-card">
-            <div class="gallery-img-wrapper">
-              <img src="images/poster-designs/Frame 61.png" alt="Event Poster Frame 61" class="gallery-img" loading="lazy">
-            </div>
+            <button type="button" class="gallery-img-wrapper lightbox-trigger">
+              <img src="images/poster-designs/wall-of-humanity.webp" alt="Bengali poster for a Wall of Humanity: leave spare clothes, take what you need" class="gallery-img" width="957" height="542" loading="lazy" decoding="async">
+            </button>
           </div>
 
           <div class="gallery-card">
-            <div class="gallery-img-wrapper">
-              <img src="images/poster-designs/Member-bright.jpg" alt="Member Recognition Bright" class="gallery-img" loading="lazy">
-            </div>
+            <button type="button" class="gallery-img-wrapper lightbox-trigger">
+              <img src="images/poster-designs/shc-committee-welcome-light.webp" alt="Software and Hardware Club poster welcoming Sohanur Rahman to the executive committee, light design" class="gallery-img" width="1600" height="1600" loading="lazy" decoding="async">
+            </button>
           </div>
 
           <div class="gallery-card">
-            <div class="gallery-img-wrapper">
-              <img src="images/poster-designs/Member-dark.jpg" alt="Member Recognition Dark" class="gallery-img" loading="lazy">
-            </div>
+            <button type="button" class="gallery-img-wrapper lightbox-trigger">
+              <img src="images/poster-designs/shc-media-announcement-blue.webp" alt="Software and Hardware Club Media and Publications announcement for Sohanur Rahman, blue design" class="gallery-img" width="1600" height="1600" loading="lazy" decoding="async">
+            </button>
           </div>
 
           <div class="gallery-card">
-            <div class="gallery-img-wrapper">
-              <img src="images/poster-designs/New member,.png" alt="New Member Recruitment" class="gallery-img" loading="lazy">
-            </div>
+            <button type="button" class="gallery-img-wrapper lightbox-trigger">
+              <img src="images/poster-designs/shbo-hsc-congratulation.webp" alt="SHBO poster congratulating volunteer Arman Hossain on GPA 5 in the HSC exam" class="gallery-img" width="1080" height="1080" loading="lazy" decoding="async">
+            </button>
           </div>
 
           <div class="gallery-card">
-            <div class="gallery-img-wrapper">
-              <img src="images/poster-designs/Instagram post - 1.png" alt="Instagram Campaign" class="gallery-img" loading="lazy">
-            </div>
+            <button type="button" class="gallery-img-wrapper lightbox-trigger">
+              <img src="images/poster-designs/shbo-new-volunteer.webp" alt="SHBO poster welcoming new official volunteer Abdur Rahman Pavel" class="gallery-img" width="1244" height="1080" loading="lazy" decoding="async">
+            </button>
           </div>
 
           <div class="gallery-card">
-            <div class="gallery-img-wrapper">
-              <img src="images/poster-designs/436227766_435355098998230_6814224491385162364_n 1.png" alt="Event Banner 1" class="gallery-img" loading="lazy">
-            </div>
+            <button type="button" class="gallery-img-wrapper lightbox-trigger">
+              <img src="images/poster-designs/eid-mubarak-lanterns.webp" alt="SHBO Eid Mubarak greeting with lanterns and a crescent moon" class="gallery-img" width="641" height="504" loading="lazy" decoding="async">
+            </button>
           </div>
 
           <div class="gallery-card">
-            <div class="gallery-img-wrapper">
-              <img src="images/poster-designs/438224429_441885241678549_4883960390211288496_n 1.png" alt="Event Banner 2" class="gallery-img" loading="lazy">
-            </div>
+            <button type="button" class="gallery-img-wrapper lightbox-trigger">
+              <img src="images/poster-designs/earth-day-2024.webp" alt="SHBO World Earth Day 2024 poster, Planet vs. Plastics" class="gallery-img" width="527" height="526" loading="lazy" decoding="async">
+            </button>
           </div>
 
           <div class="gallery-card">
-            <div class="gallery-img-wrapper">
-              <img src="images/poster-designs/438225135_439472508586489_641336861919367485_n 1.png" alt="Event Banner 3" class="gallery-img" loading="lazy">
-            </div>
+            <button type="button" class="gallery-img-wrapper lightbox-trigger">
+              <img src="images/poster-designs/climate-strike-april-2024.webp" alt="SHBO Global Climate Strike poster calling people to join on 19 April" class="gallery-img" width="527" height="526" loading="lazy" decoding="async">
+            </button>
           </div>
 
           <div class="gallery-card">
-            <div class="gallery-img-wrapper">
-              <img src="images/poster-designs/439900155_447100977823642_7123492878624500217_n 1.png" alt="Event Banner 4" class="gallery-img" loading="lazy">
-            </div>
+            <button type="button" class="gallery-img-wrapper lightbox-trigger">
+              <img src="images/poster-designs/workers-day.webp" alt="SHBO International Workers' Day poster in Bengali with a hard hat and tools" class="gallery-img" width="526" height="526" loading="lazy" decoding="async">
+            </button>
           </div>
 
           <div class="gallery-card">
-            <div class="gallery-img-wrapper">
-              <img src="images/poster-designs/444484455_464308886102851_1100194780237663909_n 1.png" alt="Event Banner 5" class="gallery-img" loading="lazy">
-            </div>
+            <button type="button" class="gallery-img-wrapper lightbox-trigger">
+              <img src="images/poster-designs/renewable-energy-sculpture.webp" alt="Poster for an awareness sculpture promoting renewable energy, with a wind turbine" class="gallery-img" width="733" height="662" loading="lazy" decoding="async">
+            </button>
           </div>
 
           <div class="gallery-card">
-            <div class="gallery-img-wrapper">
-              <img src="images/poster-designs/447062534_1180449959932610_8333918475680416419_n 1.png" alt="Event Banner 6" class="gallery-img" loading="lazy">
-            </div>
+            <button type="button" class="gallery-img-wrapper lightbox-trigger">
+              <img src="images/poster-designs/green-recycling-competition.webp" alt="SHBO green recycling competition poster for Environment Day" class="gallery-img" width="527" height="526" loading="lazy" decoding="async">
+            </button>
           </div>
 
           <div class="gallery-card">
-            <div class="gallery-img-wrapper">
-              <img src="images/poster-designs/Untitled design (9).png" alt="Design Poster 9" class="gallery-img" loading="lazy">
-            </div>
+            <button type="button" class="gallery-img-wrapper lightbox-trigger">
+              <img src="images/poster-designs/climate-justice-banner-flag.webp" alt="Climate Justice Now banner on a red fabric background for the National Press Club, Dhaka" class="gallery-img" width="1487" height="744" loading="lazy" decoding="async">
+            </button>
           </div>
 
           <div class="gallery-card">
-            <div class="gallery-img-wrapper">
-              <img src="images/poster-designs/Untitled design (10).png" alt="Design Poster 10" class="gallery-img" loading="lazy">
-            </div>
+            <button type="button" class="gallery-img-wrapper lightbox-trigger">
+              <img src="images/poster-designs/climate-justice-banner-globe.webp" alt="Climate Justice Now banner with a globe for the National Press Club, Dhaka" class="gallery-img" width="1488" height="744" loading="lazy" decoding="async">
+            </button>
           </div>
 
           <div class="gallery-card">
-            <div class="gallery-img-wrapper">
-              <img src="images/poster-designs/original-8c8ff5de09c04fcaa461190e4ff85378 1.png" alt="Branding Poster" class="gallery-img" loading="lazy">
-            </div>
+            <button type="button" class="gallery-img-wrapper lightbox-trigger">
+              <img src="images/poster-designs/eid-al-adha-greeting.webp" alt="Eid al-Adha greeting with a mosque, crescent moon and goat" class="gallery-img" width="695" height="694" loading="lazy" decoding="async">
+            </button>
           </div>
         </div>
       </section>
 
       <!-- 6. Typography Section -->
       <section id="typography" aria-labelledby="heading-typography" class="bento-card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div class="gallery-head">
           <div>
-            <h2 id="heading-typography" class="project-title" style="font-size:1.6rem;">Custom Typography &amp; Lettering</h2>
-            <p style="color:var(--text-muted); font-size:0.875rem;">Bengali &amp; English typographic artwork and font compositions.</p>
+            <h2 id="heading-typography" class="project-title gallery-section-title">Custom Typography &amp; Lettering</h2>
+            <p class="section-sub">Bengali &amp; English typographic artwork and font compositions.</p>
           </div>
           <span class="tech-pill">12 Pieces</span>
         </div>
 
         <div class="gallery-grid">
           <div class="gallery-card">
-            <div class="gallery-img-wrapper">
-              <img src="images/typography/typography 1.jpg" alt="Typography 1" class="gallery-img" loading="lazy">
-            </div>
+            <button type="button" class="gallery-img-wrapper lightbox-trigger">
+              <img src="images/typography/sky-lettering.webp" alt="Bengali typography over a blue sky, seen from below a standing person" class="gallery-img" width="514" height="720" loading="lazy" decoding="async">
+            </button>
           </div>
 
           <div class="gallery-card">
-            <div class="gallery-img-wrapper">
-              <img src="images/typography/typography 2.jpg" alt="Typography 2" class="gallery-img" loading="lazy">
-            </div>
+            <button type="button" class="gallery-img-wrapper lightbox-trigger">
+              <img src="images/typography/sunset-deer-lettering.webp" alt="Bengali typography over a sunset landscape with a deer, birds and a lake" class="gallery-img" width="526" height="701" loading="lazy" decoding="async">
+            </button>
           </div>
 
           <div class="gallery-card">
-            <div class="gallery-img-wrapper">
-              <img src="images/typography/typography 3.jpg" alt="Typography 3" class="gallery-img" loading="lazy">
-            </div>
+            <button type="button" class="gallery-img-wrapper lightbox-trigger">
+              <img src="images/typography/seated-figure-lettering.webp" alt="Orange and white Bengali typography above a line drawing of a seated young man, on black" class="gallery-img" width="526" height="789" loading="lazy" decoding="async">
+            </button>
           </div>
 
           <div class="gallery-card">
-            <div class="gallery-img-wrapper">
-              <img src="images/typography/typography 4.jpg" alt="Typography 4" class="gallery-img" loading="lazy">
-            </div>
+            <button type="button" class="gallery-img-wrapper lightbox-trigger">
+              <img src="images/typography/walking-figure-lettering.webp" alt="White Bengali typography with a line drawing of a person carrying a bag, on black" class="gallery-img" width="526" height="789" loading="lazy" decoding="async">
+            </button>
           </div>
 
           <div class="gallery-card">
-            <div class="gallery-img-wrapper">
-              <img src="images/typography/typography 5.jpg" alt="Typography 5" class="gallery-img" loading="lazy">
-            </div>
+            <button type="button" class="gallery-img-wrapper lightbox-trigger">
+              <img src="images/typography/canvas-of-life-lettering.webp" alt="Bengali quote about life as a canvas over a dim illustrated room" class="gallery-img" width="1200" height="1600" loading="lazy" decoding="async">
+            </button>
           </div>
 
           <div class="gallery-card">
-            <div class="gallery-img-wrapper">
-              <img src="images/typography/typogtaphy6.jpg" alt="Typography 6" class="gallery-img" loading="lazy">
-            </div>
+            <button type="button" class="gallery-img-wrapper lightbox-trigger">
+              <img src="images/typography/flute-player-lettering.webp" alt="Bengali typography above a seated musician on a dark background" class="gallery-img" width="1343" height="1600" loading="lazy" decoding="async">
+            </button>
           </div>
 
           <div class="gallery-card">
-            <div class="gallery-img-wrapper">
-              <img src="images/typography/typography 7.jpg" alt="Typography 7" class="gallery-img" loading="lazy">
-            </div>
+            <button type="button" class="gallery-img-wrapper lightbox-trigger">
+              <img src="images/typography/watchtower-lettering.webp" alt="Teal Bengali typography over an illustrated watchtower under a night sky" class="gallery-img" width="1121" height="1600" loading="lazy" decoding="async">
+            </button>
           </div>
 
           <div class="gallery-card">
-            <div class="gallery-img-wrapper">
-              <img src="images/typography/typography9.jpg" alt="Typography 9" class="gallery-img" loading="lazy">
-            </div>
+            <button type="button" class="gallery-img-wrapper lightbox-trigger">
+              <img src="images/typography/forest-path-lettering.webp" alt="Orange Bengali typography framed over a forest path" class="gallery-img" width="1082" height="1600" loading="lazy" decoding="async">
+            </button>
           </div>
 
           <div class="gallery-card">
-            <div class="gallery-img-wrapper">
-              <img src="images/typography/typography 10.jpg" alt="Typography 10" class="gallery-img" loading="lazy">
-            </div>
+            <button type="button" class="gallery-img-wrapper lightbox-trigger">
+              <img src="images/typography/prayer-silhouette-lettering.webp" alt="Bengali typography above a silhouette praying against an orange sunset" class="gallery-img" width="1068" height="1600" loading="lazy" decoding="async">
+            </button>
           </div>
 
           <div class="gallery-card">
-            <div class="gallery-img-wrapper">
-              <img src="images/typography/typography 11.jpg" alt="Typography 11" class="gallery-img" loading="lazy">
-            </div>
+            <button type="button" class="gallery-img-wrapper lightbox-trigger">
+              <img src="images/typography/starry-bus-lettering.webp" alt="Bengali typography over a starry sky with two children sitting on an old bus" class="gallery-img" width="990" height="1600" loading="lazy" decoding="async">
+            </button>
           </div>
 
           <div class="gallery-card">
-            <div class="gallery-img-wrapper">
-              <img src="images/typography/typography 13.jpg" alt="Typography 13" class="gallery-img" loading="lazy">
-            </div>
+            <button type="button" class="gallery-img-wrapper lightbox-trigger">
+              <img src="images/typography/lamp-room-couplets.webp" alt="White Bengali couplets over a dim room with hanging lamps and a radio" class="gallery-img" width="1200" height="1600" loading="lazy" decoding="async">
+            </button>
           </div>
 
           <div class="gallery-card">
-            <div class="gallery-img-wrapper">
-              <img src="images/typography/typography 14.jpg" alt="Typography 14" class="gallery-img" loading="lazy">
-            </div>
+            <button type="button" class="gallery-img-wrapper lightbox-trigger">
+              <img src="images/typography/city-night-lettering.webp" alt="White Bengali lettering above two silhouettes overlooking a city at night" class="gallery-img" width="1200" height="1600" loading="lazy" decoding="async">
+            </button>
           </div>
         </div>
       </section>
+
 
     </main>
 
@@ -403,7 +419,7 @@
 
         <!-- COLUMN 1: IDENTITY -->
         <div class="footer-col-identity">
-          <a href="index.html" class="footer-brand-text" aria-label="Back to Main Portfolio">SOHAN</a>
+          <a href="index.html" class="footer-brand-text" aria-label="SOHAN, back to main portfolio">SOHAN</a>
           <p class="footer-role">Software Engineer · Social Activist · Organizer</p>
           <p class="footer-quote">"I build things, solve problems, and travel."</p>
           <div class="footer-status-compact">
@@ -418,9 +434,11 @@
           <ul class="footer-nav-list">
             <li><a href="index.html" class="footer-nav-link">Home</a></li>
             <li><a href="index.html#projects" class="footer-nav-link">Projects</a></li>
-            <li><a href="index.html#experience" class="footer-nav-link">Experience</a></li>
             <li><a href="#artwork" class="footer-nav-link">Creative Works</a></li>
+            <li><a href="index.html#experience" class="footer-nav-link">Experience</a></li>
+            <li><a href="index.html#skills" class="footer-nav-link">Skills</a></li>
             <li><a href="index.html#education" class="footer-nav-link">Education</a></li>
+            <li><a href="index.html#honors" class="footer-nav-link">Honors &amp; Awards</a></li>
             <li><a href="index.html#contact" class="footer-nav-link">Contact</a></li>
           </ul>
         </div>
@@ -430,23 +448,23 @@
           <h3 class="footer-col-heading">CONNECT</h3>
           <div class="footer-contact-details">
             <a href="mailto:sohanbdtech@gmail.com" class="footer-contact-link">sohanbdtech@gmail.com</a>
-            <a href="tel:+8801631272704" class="footer-contact-link">+880 1631-272704</a>
+            <a href="tel:+8801631272004" class="footer-contact-link">+880 1631-272004</a>
           </div>
           <div class="footer-social-row">
             <a href="https://github.com/S0hanbd" target="_blank" rel="noopener noreferrer" class="footer-social-btn" title="GitHub" aria-label="GitHub">
-              <i class="fa-brands fa-github"></i>
+              <i class="fa-brands fa-github" aria-hidden="true"></i>
             </a>
             <a href="https://www.linkedin.com/in/sohanur-rahman-6239952b6/" target="_blank" rel="noopener noreferrer" class="footer-social-btn" title="LinkedIn" aria-label="LinkedIn">
-              <i class="fa-brands fa-linkedin-in"></i>
+              <i class="fa-brands fa-linkedin-in" aria-hidden="true"></i>
             </a>
             <a href="https://leetcode.com/u/S0hanbd" target="_blank" rel="noopener noreferrer" class="footer-social-btn" title="LeetCode" aria-label="LeetCode">
-              <i class="fa-solid fa-code"></i>
+              <i class="fa-solid fa-code" aria-hidden="true"></i>
             </a>
             <a href="https://www.hackerrank.com/profile/Sohanbd" target="_blank" rel="noopener noreferrer" class="footer-social-btn" title="HackerRank" aria-label="HackerRank">
-              <i class="fa-brands fa-hackerrank"></i>
+              <i class="fa-brands fa-hackerrank" aria-hidden="true"></i>
             </a>
             <a href="https://www.facebook.com/sohan.fidato" target="_blank" rel="noopener noreferrer" class="footer-social-btn" title="Facebook" aria-label="Facebook">
-              <i class="fa-brands fa-facebook-f"></i>
+              <i class="fa-brands fa-facebook-f" aria-hidden="true"></i>
             </a>
           </div>
         </div>
@@ -463,17 +481,17 @@
   </div>
 
   <!-- Lightbox Modal -->
-  <div id="lightbox" class="lightbox-modal" onclick="closeLightbox(event)">
-    <button class="lightbox-close" onclick="closeLightbox(event)" aria-label="Close Preview">&times;</button>
+  <div id="lightbox" class="lightbox-modal" role="dialog" aria-modal="true" aria-label="Image preview">
+    <button type="button" class="lightbox-close" aria-label="Close preview">&times;</button>
     <div class="lightbox-img-wrapper">
-      <img id="lightbox-img" src="" alt="Gallery Preview" class="lightbox-img">
+      <img id="lightbox-img" alt="" class="lightbox-img">
       <p id="lightbox-caption" class="lightbox-caption"></p>
     </div>
   </div>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="gradient-waves.js"></script>
-  <script src="animations.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script defer src="gradient-waves.js"></script>
+  <script defer src="animations.js"></script>
 
 
 </body>
