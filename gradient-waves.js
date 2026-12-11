@@ -5,12 +5,6 @@
  */
 
 (function () {
-  function hexToRgb(hex) {
-    const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-    if (!result) return [1, 1, 1];
-    return [parseInt(result[1], 16) / 255, parseInt(result[2], 16) / 255, parseInt(result[3], 16) / 255];
-  }
-
   const vertexShaderSource = `#version 300 es
 in vec2 position;
 void main() {
@@ -142,15 +136,11 @@ void main() {
   fragColor = vec4(col * finalAlpha, finalAlpha);
 }`;
 
-  function initGradientWaves() {
-    let canvas = document.getElementById('gradient-waves-canvas');
-    if (!canvas) {
-      canvas = document.createElement('canvas');
-      canvas.id = 'gradient-waves-canvas';
-      canvas.className = 'gradient-waves-background';
-      document.body.prepend(canvas);
-    }
-
+  // The engine is plain WebGL with no DOM access, so it runs either in a worker on an OffscreenCanvas
+  // (context creation, shader setup and the frame loop then never block the page) or, where that is
+  // unsupported, on the page itself. It is stringified into the worker: keep it self-contained.
+  // onSettled runs once, when GPU setup has finished or failed
+  function wavesEngine(canvas, vertexSource, fragmentSource, options, onSettled) {
     const gl = canvas.getContext('webgl2', {
       alpha: true,
       premultipliedAlpha: true,
@@ -159,30 +149,53 @@ void main() {
 
     if (!gl) {
       console.warn('WebGL2 not supported for GradientWaves background');
-      return;
+      onSettled();
+      return null;
     }
 
-    function createShader(gl, type, source) {
+    function hexToRgb(hex) {
+      const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+      if (!result) return [1, 1, 1];
+      return [parseInt(result[1], 16) / 255, parseInt(result[2], 16) / 255, parseInt(result[3], 16) / 255];
+    }
+
+    // no COMPILE_STATUS check here: that query waits for the compile and blocks the thread.
+    // Errors are reported in run(), after the parallel link has finished.
+    function createShader(type, source) {
       const shader = gl.createShader(type);
       gl.shaderSource(shader, source);
       gl.compileShader(shader);
-      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-        console.error('Shader compile error:', gl.getShaderInfoLog(shader));
-        gl.deleteShader(shader);
-        return null;
-      }
       return shader;
     }
 
-    const vertexShader = createShader(gl, gl.VERTEX_SHADER, vertexShaderSource);
-    const fragmentShader = createShader(gl, gl.FRAGMENT_SHADER, fragmentShaderSource);
+    // enable before compiling: queried afterwards, getExtension waits for the queued compile
+    const parallel = gl.getExtension('KHR_parallel_shader_compile');
+    const vertexShader = createShader(gl.VERTEX_SHADER, vertexSource);
+    const fragmentShader = createShader(gl.FRAGMENT_SHADER, fragmentSource);
 
     const program = gl.createProgram();
     gl.attachShader(program, vertexShader);
     gl.attachShader(program, fragmentShader);
-    const parallel = gl.getExtension('KHR_parallel_shader_compile');
     gl.linkProgram(program);
-    // asking for the link status blocks the page, so poll until the compile is done
+
+    const raf = self.requestAnimationFrame
+      ? self.requestAnimationFrame.bind(self)
+      : cb => setTimeout(() => cb(performance.now()), 16);
+    const state = {
+      width: 0,
+      height: 0,
+      mouse: [0.5, 0.5],
+      targetMouse: [0.5, 0.5],
+      light: options.light ? 1 : 0,
+      targetLight: options.light ? 1 : 0,
+      paused: false
+    };
+    let uLocs = null;
+    let rafId = null;
+    const startTime = performance.now();
+    let lastDraw = 0;
+
+    // asking for the link status blocks the thread, so poll until the compile is done
     const linked = () => !parallel || gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)
       ? run()
       : setTimeout(linked, 50);
@@ -190,7 +203,9 @@ void main() {
 
     function run() {
       if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-        console.error('Program link error:', gl.getProgramInfoLog(program));
+        console.error('Program link error:', gl.getProgramInfoLog(program),
+          gl.getShaderInfoLog(vertexShader), gl.getShaderInfoLog(fragmentShader));
+        onSettled();
         return;
       }
 
@@ -210,32 +225,12 @@ void main() {
       gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
 
       // Uniform Locations
-      const uLocs = {
-        iResolution: gl.getUniformLocation(program, 'iResolution'),
-        iTime: gl.getUniformLocation(program, 'iTime'),
-        uSpeed: gl.getUniformLocation(program, 'uSpeed'),
-        uAmplitude: gl.getUniformLocation(program, 'uAmplitude'),
-        uWaveScale: gl.getUniformLocation(program, 'uWaveScale'),
-        uWaveRatio: gl.getUniformLocation(program, 'uWaveRatio'),
-        uSwell: gl.getUniformLocation(program, 'uSwell'),
-        uTurbulence: gl.getUniformLocation(program, 'uTurbulence'),
-        uTilt: gl.getUniformLocation(program, 'uTilt'),
-        uZoom: gl.getUniformLocation(program, 'uZoom'),
-        uHeight: gl.getUniformLocation(program, 'uHeight'),
-        uFogDepth: gl.getUniformLocation(program, 'uFogDepth'),
-        uSteps: gl.getUniformLocation(program, 'uSteps'),
-        uBrightness: gl.getUniformLocation(program, 'uBrightness'),
-        uOpacity: gl.getUniformLocation(program, 'uOpacity'),
-        uGrain: gl.getUniformLocation(program, 'uGrain'),
-        uGrainIntensity: gl.getUniformLocation(program, 'uGrainIntensity'),
-        uMouse: gl.getUniformLocation(program, 'uMouse'),
-        uParallax: gl.getUniformLocation(program, 'uParallax'),
-        uEnableMouse: gl.getUniformLocation(program, 'uEnableMouse'),
-        uHorizonColor: gl.getUniformLocation(program, 'uHorizonColor'),
-        uWaveColor: gl.getUniformLocation(program, 'uWaveColor'),
-        uCrestColor: gl.getUniformLocation(program, 'uCrestColor'),
-        uIsLight: gl.getUniformLocation(program, 'uIsLight')
-      };
+      uLocs = {};
+      ['iResolution', 'iTime', 'uSpeed', 'uAmplitude', 'uWaveScale', 'uWaveRatio', 'uSwell', 'uTurbulence',
+        'uTilt', 'uZoom', 'uHeight', 'uFogDepth', 'uSteps', 'uBrightness', 'uOpacity', 'uGrain',
+        'uGrainIntensity', 'uMouse', 'uParallax', 'uEnableMouse', 'uHorizonColor', 'uWaveColor',
+        'uCrestColor', 'uIsLight'
+      ].forEach(name => { uLocs[name] = gl.getUniformLocation(program, name); });
 
       // Set Uniform Values (User Parameters)
       gl.uniform1f(uLocs.uSpeed, 0.4);
@@ -256,82 +251,126 @@ void main() {
       gl.uniform1f(uLocs.uParallax, 0.5);
       gl.uniform1i(uLocs.uEnableMouse, 1);
 
+      gl.uniform3fv(uLocs.uHorizonColor, new Float32Array(hexToRgb('#5227FF')));
+      gl.uniform3fv(uLocs.uWaveColor, new Float32Array(hexToRgb('#FF9FFC')));
+      gl.uniform3fv(uLocs.uCrestColor, new Float32Array(hexToRgb('#FFFFFF')));
 
-      const horizonRGB = hexToRgb('#5227FF');
-      const waveRGB = hexToRgb('#FF9FFC');
-      const crestRGB = hexToRgb('#FFFFFF');
+      applySize();
+      schedule();
+      onSettled();
+    }
 
-      gl.uniform3fv(uLocs.uHorizonColor, new Float32Array(horizonRGB));
-      gl.uniform3fv(uLocs.uWaveColor, new Float32Array(waveRGB));
-      gl.uniform3fv(uLocs.uCrestColor, new Float32Array(crestRGB));
-
-      // Mouse Tracking
-      const currentMouse = [0.5, 0.5];
-      const targetMouse = [0.5, 0.5];
-
-      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      window.addEventListener('mousemove', e => {
-        if (reduceMotion) return;
-        targetMouse[0] = e.clientX / window.innerWidth;
-        targetMouse[1] = 1.0 - (e.clientY / window.innerHeight);
-      });
-
-      // Resize Handler
-      function resize() {
-        // the waves are soft, so half resolution looks the same and costs a fraction
-        const scale = 0.5;
-        const width = Math.round(window.innerWidth * scale);
-        const height = Math.round(window.innerHeight * scale);
-        if (canvas.width !== width || canvas.height !== height) {
-          canvas.width = width;
-          canvas.height = height;
-          gl.viewport(0, 0, width, height);
-          gl.uniform2f(uLocs.iResolution, width, height);
-        }
-      }
-      window.addEventListener('resize', resize);
-      resize();
-
-      // Theme Transition Tracking (Smooth 0.0 -> 1.0 lerp)
-      const isLightNow = (document.documentElement.getAttribute('data-theme') === 'light' || document.body.getAttribute('data-theme') === 'light');
-      let currentLightVal = isLightNow ? 1.0 : 0.0;
-
-      // Render Loop
-      const startTime = performance.now();
-      let lastDraw = 0;
-      function render(currentTime) {
-        // 30 fps leaves the other frames free for scrolling
-        if (!reduceMotion && currentTime - lastDraw < 30) {
-          requestAnimationFrame(render);
-          return;
-        }
-        lastDraw = currentTime;
-        const elapsed = (currentTime - startTime) * 0.001;
-        gl.uniform1f(uLocs.iTime, elapsed);
-
-        // Smoothly morph between Dark Mode and Light Mode shader colors
-        const isLightTarget = (document.documentElement.getAttribute('data-theme') === 'light' || document.body.getAttribute('data-theme') === 'light') ? 1.0 : 0.0;
-        currentLightVal += (reduceMotion ? 1 : 0.12) * (isLightTarget - currentLightVal);
-        gl.uniform1f(uLocs.uIsLight, currentLightVal);
-
-        // Smooth mouse lerping
-        currentMouse[0] += 0.1 * (targetMouse[0] - currentMouse[0]);
-        currentMouse[1] += 0.1 * (targetMouse[1] - currentMouse[1]);
-        gl.uniform2f(uLocs.uMouse, currentMouse[0], currentMouse[1]);
-
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
-        if (!reduceMotion) requestAnimationFrame(render);
-      }
-      requestAnimationFrame(render);
-
-      if (reduceMotion) {
-        // one still frame, redrawn on resize and theme change
-        const still = () => requestAnimationFrame(() => render(startTime));
-        window.addEventListener('resize', still);
-        new MutationObserver(still).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+    function applySize() {
+      if (!uLocs || !state.width) return;
+      if (canvas.width !== state.width || canvas.height !== state.height) {
+        canvas.width = state.width;
+        canvas.height = state.height;
+        gl.viewport(0, 0, state.width, state.height);
+        gl.uniform2f(uLocs.iResolution, state.width, state.height);
       }
     }
+
+    function render(currentTime) {
+      rafId = null;
+      if (state.paused) return;
+      // 30 fps leaves the other frames free for scrolling
+      if (!options.reduceMotion && currentTime - lastDraw < 30) {
+        rafId = raf(render);
+        return;
+      }
+      lastDraw = currentTime;
+      // reduced motion: always the same still frame
+      gl.uniform1f(uLocs.iTime, options.reduceMotion ? 0 : (currentTime - startTime) * 0.001);
+
+      // Smoothly morph between Dark Mode and Light Mode shader colors
+      state.light += (options.reduceMotion ? 1 : 0.12) * (state.targetLight - state.light);
+      gl.uniform1f(uLocs.uIsLight, state.light);
+
+      // Smooth mouse lerping
+      state.mouse[0] += 0.1 * (state.targetMouse[0] - state.mouse[0]);
+      state.mouse[1] += 0.1 * (state.targetMouse[1] - state.mouse[1]);
+      gl.uniform2f(uLocs.uMouse, state.mouse[0], state.mouse[1]);
+
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (!options.reduceMotion) rafId = raf(render);
+    }
+
+    // with reduced motion there is no loop: each change draws one frame
+    function schedule() {
+      if (uLocs && !rafId && !state.paused) rafId = raf(render);
+    }
+
+    return {
+      setSize(width, height) { state.width = width; state.height = height; applySize(); schedule(); },
+      setMouse(x, y) { state.targetMouse[0] = x; state.targetMouse[1] = y; },
+      setLight(light) { state.targetLight = light ? 1 : 0; schedule(); },
+      setPaused(paused) { state.paused = paused; schedule(); }
+    };
+  }
+
+  // Runs in the worker: the first message brings the canvas, later ones call engine methods.
+  function workerMain(wavesEngine) {
+    let engine = null;
+    self.onmessage = ({ data }) => {
+      if (data.canvas) {
+        engine = wavesEngine(data.canvas, data.vertex, data.fragment, data.options, () => self.postMessage('settled'));
+      }
+      else if (engine) engine[data.call](...data.args);
+    };
+  }
+
+  // On the worker path, `call` posts to the worker; otherwise it calls the engine directly.
+  function startEngine(canvas, options, onSettled) {
+    if (canvas.transferControlToOffscreen && typeof Worker !== 'undefined') {
+      try {
+        const code = `(${workerMain})(${wavesEngine});`;
+        const worker = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
+        worker.onmessage = onSettled; // the worker only ever sends 'settled'
+        worker.onerror = onSettled;
+        const offscreen = canvas.transferControlToOffscreen();
+        worker.postMessage({ canvas: offscreen, vertex: vertexShaderSource, fragment: fragmentShaderSource, options }, [offscreen]);
+        return (name, ...args) => worker.postMessage({ call: name, args });
+      } catch (err) {
+        // e.g. a CSP that blocks blob: workers: fall through to the page
+      }
+    }
+    const engine = wavesEngine(canvas, vertexShaderSource, fragmentShaderSource, options, onSettled);
+    return engine && ((name, ...args) => engine[name](...args));
+  }
+
+  function initGradientWaves() {
+    let canvas = document.getElementById('gradient-waves-canvas');
+    if (!canvas) {
+      canvas = document.createElement('canvas');
+      canvas.id = 'gradient-waves-canvas';
+      canvas.className = 'gradient-waves-background';
+      document.body.prepend(canvas);
+    }
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isLight = () => document.documentElement.getAttribute('data-theme') === 'light';
+    // lanyard.js waits for this, so the two WebGL setups do not compete for a cold GPU
+    const settled = () => {
+      window.gradientWavesSettled = true;
+      window.dispatchEvent(new Event('gradientwaves:settled'));
+    };
+    const call = startEngine(canvas, { reduceMotion, light: isLight() }, settled);
+    if (!call) return;
+
+    // the waves are soft, so half resolution looks the same and costs a fraction
+    const resize = () => call('setSize', Math.round(window.innerWidth * 0.5), Math.round(window.innerHeight * 0.5));
+    window.addEventListener('resize', resize);
+    resize();
+
+    if (!reduceMotion) {
+      window.addEventListener('mousemove', e => {
+        call('setMouse', e.clientX / window.innerWidth, 1.0 - (e.clientY / window.innerHeight));
+      });
+    }
+    // the theme toggle sets data-theme on <html> and <body> together
+    new MutationObserver(() => call('setLight', isLight()))
+      .observe(document.documentElement, { attributeFilter: ['data-theme'] });
+    document.addEventListener('visibilitychange', () => call('setPaused', document.hidden));
   }
 
   // WebGL setup is heavy: wait until the page has loaded and the browser is idle

@@ -120,27 +120,34 @@ document.addEventListener('DOMContentLoaded', () => {
     initMobileNav();
 
     // 5. ClickSpark Canvas Port
-    const canvas = document.createElement('canvas');
-    canvas.id = 'click-spark-canvas';
-    canvas.style.position = 'fixed';
-    canvas.style.top = '0';
-    canvas.style.left = '0';
-    canvas.style.width = '100vw';
-    canvas.style.height = '100vh';
-    canvas.style.pointerEvents = 'none';
-    canvas.style.zIndex = '9999';
-    canvas.style.display = 'none'; // only composited while sparks are flying
-    document.body.appendChild(canvas);
-
-    const ctx = canvas.getContext('2d');
+    // Created on the first click, not at load: allocating a full-screen canvas is the page's first
+    // GPU work, and on a cold GPU that blocks the main thread for up to ~2s before the page is usable.
+    let canvas = null;
+    let ctx = null;
     let sparks = [];
 
     const resizeCanvas = () => {
         canvas.width = window.innerWidth;
         canvas.height = window.innerHeight;
     };
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
+
+    const ensureCanvas = () => {
+        if (canvas) return;
+        canvas = document.createElement('canvas');
+        canvas.id = 'click-spark-canvas';
+        canvas.style.position = 'fixed';
+        canvas.style.top = '0';
+        canvas.style.left = '0';
+        canvas.style.width = '100vw';
+        canvas.style.height = '100vh';
+        canvas.style.pointerEvents = 'none';
+        canvas.style.zIndex = '9999';
+        canvas.style.display = 'none'; // only composited while sparks are flying
+        document.body.appendChild(canvas);
+        ctx = canvas.getContext('2d');
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+    };
 
     const getSparkColor = () => {
         const isLight = document.documentElement.getAttribute('data-theme') === 'light' || document.body.getAttribute('data-theme') === 'light';
@@ -199,6 +206,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('click', (e) => {
         // keyboard-triggered clicks report detail 0 and have no pointer position
         if (reduceMotion || e.detail === 0) return;
+        ensureCanvas();
         const x = e.clientX;
         const y = e.clientY;
         const now = performance.now();

@@ -4,6 +4,34 @@
  */
 
 (function () {
+  // shared by the scene and by heroCardFits(), so the visibility check matches what is drawn
+  const CAMERA_FOV = 22;
+  const CAMERA_Z = 14.5;
+  const HERO_ANCHOR_X = 4.2;
+  const CARD_WIDTH = 2.8;
+  const THREE_URL = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+
+  // The hero card hangs right of centre. On narrow, tall heroes (phones) it is entirely off-screen,
+  // so there three.js is not even downloaded.
+  function heroCardFits(container) {
+    const aspect = container.clientWidth / Math.max(container.clientHeight, 1);
+    const halfWidth = CAMERA_Z * Math.tan((CAMERA_FOV / 2) * Math.PI / 180) * aspect;
+    return halfWidth > HERO_ANCHOR_X - CARD_WIDTH / 2 + 0.3; // at least a sliver of the card shows
+  }
+
+  let threeLoading = null;
+  function loadThree() {
+    if (typeof THREE !== 'undefined') return Promise.resolve();
+    threeLoading = threeLoading || new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = THREE_URL;
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.appendChild(script);
+    });
+    return threeLoading;
+  }
+
   function initSingleLanyard(container) {
     if (!container || container.dataset.lanyardActive) return;
     container.dataset.lanyardActive = 'true';
@@ -18,8 +46,8 @@
 
     // 2. Camera setup - Zoomed closer for a much bigger, impactful 3D card
     const aspect = (container.clientWidth || 400) / (container.clientHeight || 480);
-    const camera = new THREE.PerspectiveCamera(22, aspect, 0.1, 1000);
-    camera.position.set(0, 0, 14.5);
+    const camera = new THREE.PerspectiveCamera(CAMERA_FOV, aspect, 0.1, 1000);
+    camera.position.set(0, 0, CAMERA_Z);
 
 
 
@@ -97,7 +125,7 @@
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     // with reduced motion there is no loop, so redraw when a texture arrives
     // redraw after a texture or size change, even while the card is at rest
-    const redraw = () => { stillFrames = 0; if (reduceMotion) renderer.render(scene, camera); };
+    const redraw = () => { if (reduceMotion) renderer.render(scene, camera); else wake(); };
     const textureLoader = new THREE.TextureLoader();
     const frontTexPath = 'images/sohan-id-card.webp';
     const backTexPath = 'images/card-design/shbo-id-card-back.webp';
@@ -114,7 +142,7 @@
     // 7. Card 3D Mesh with Smooth Rounded Corners
     const cardGroup = new THREE.Group();
 
-    const cardWidth = 2.8;
+    const cardWidth = CARD_WIDTH;
     const cardHeight = 4.2;
     const cardRadius = 0.22;
 
@@ -194,7 +222,7 @@
 
     // 8. Physics Rope Simulation
     const isHero = container.classList.contains('hero-lanyard-wrapper');
-    const anchorX = isHero ? 4.2 : 0;
+    const anchorX = isHero ? HERO_ANCHOR_X : 0;
     const anchorY = isHero ? 6.4 : 5.2;
 
     const anchorPoint = new THREE.Vector3(anchorX, anchorY, 0);
@@ -259,7 +287,7 @@
       const intersects = raycaster.intersectObjects([cardMesh, ringMesh, claspMesh]);
       if (intersects.length > 0) {
         isDragging = true;
-        stillFrames = 0;
+        wake();
         raycaster.ray.intersectPlane(plane, dragTarget);
         container.style.cursor = 'grabbing';
       }
@@ -280,7 +308,7 @@
 
     function onPointerUp() {
       isDragging = false;
-      stillFrames = 0;
+      wake(); // let the card swing back after release
       container.style.cursor = 'auto';
     }
 
@@ -360,25 +388,31 @@
     let rafId = null;
 
     function animate() {
-      if (!isVisible) {
-        rafId = null;
-        return;
-      }
-      rafId = requestAnimationFrame(animate);
+      rafId = null;
+      if (!isVisible) return;
       const now = performance.now();
       const delta = Math.min((now - lastTime) / 1000, 0.033);
       lastTime = now;
 
       stepPhysics(delta);
 
-      // stop drawing once the card has come to rest
+      // once the card is at rest the loop stops entirely (no physics, no drawing) until wake().
+      // 1e-6 (0.001 units, well under a pixel): frame-time jitter keeps the solver moving by more than 1e-8 forever
       const bottom = nodes[nodes.length - 1].pos;
-      stillFrames = !isDragging && bottom.distanceToSquared(lastPos) < 1e-8 ? stillFrames + 1 : 0;
+      stillFrames = !isDragging && bottom.distanceToSquared(lastPos) < 1e-6 ? stillFrames + 1 : 0;
       lastPos.copy(bottom);
       if (stillFrames > 30) return;
 
       updateBandGeometry();
       renderer.render(scene, camera);
+      rafId = requestAnimationFrame(animate);
+    }
+
+    function wake() {
+      stillFrames = 0;
+      if (rafId || !isVisible || reduceMotion) return;
+      lastTime = performance.now();
+      rafId = requestAnimationFrame(animate);
     }
 
     window.addEventListener('resize', () => {
@@ -411,14 +445,34 @@
   }
 
   function initAllLanyards() {
-    const containers = document.querySelectorAll('.lanyard-wrapper');
-    containers.forEach(container => {
-      initSingleLanyard(container);
-    });
+    const pending = Array.from(document.querySelectorAll('.lanyard-wrapper'));
+    // a hero whose card would be off-screen waits; a resize or rotation can bring it in later
+    const check = () => {
+      const ready = pending.filter(c => !c.classList.contains('hero-lanyard-wrapper') || heroCardFits(c));
+      if (!ready.length) return;
+      ready.forEach(c => pending.splice(pending.indexOf(c), 1));
+      if (!pending.length) window.removeEventListener('resize', check);
+      loadThree().then(
+        () => ready.forEach(initSingleLanyard),
+        () => console.warn('Three.js failed to load; lanyard skipped.')
+      );
+    };
+    window.addEventListener('resize', check);
+    check();
+  }
+
+  // Wait for gradient-waves.js to finish its GPU setup (3s at most): two WebGL setups at once
+  // on a cold GPU make this one wait for both, in a single long freeze of the page.
+  function whenWavesSettled(callback) {
+    let done = false;
+    const go = () => { if (!done) { done = true; callback(); } };
+    if (window.gradientWavesSettled) return go();
+    window.addEventListener('gradientwaves:settled', go, { once: true });
+    setTimeout(go, 3000);
   }
 
   // WebGL setup is heavy: wait until the page has loaded and the browser is idle
-  const start = () => (window.requestIdleCallback || setTimeout)(initAllLanyards, { timeout: 800 });
+  const start = () => whenWavesSettled(() => (window.requestIdleCallback || setTimeout)(initAllLanyards, { timeout: 800 }));
   if (document.readyState === 'complete') {
     start();
   } else {
